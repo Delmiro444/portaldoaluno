@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sobre Mim - Delmiro Bartolomeu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --blue: #0057FF;
+      --blue-light: #4d8bff;
+      --dark: #0a0f1e;
+      --card-bg: #111827;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --wa: #25D366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0a0c12;
+      color: #fff;
+      line-height: 1.75;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background mesh */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 10%, rgba(0,87,255,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 90% 80%, rgba(0,87,255,0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Layout */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+    }
+
+    /* Card */
+    .card {
+      background: rgba(17,24,39,0.85);
+      border: 1px solid rgba(0,87,255,0.18);
+      border-radius: 24px;
+      padding: 3.5rem 3rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03);
+      animation: fadeUp 0.7s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header profile */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrap img {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--blue);
+      box-shadow: 0 0 30px rgba(0,87,255,0.4);
+      display: block;
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 2px dashed rgba(0,87,255,0.35);
+      animation: spin 14s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .profile-info h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+
+    .profile-info .role {
+      font-size: 0.95rem;
+      color: var(--blue-light);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,87,255,0.4), transparent);
+      margin: 2rem 0;
+    }
+
+    /* Section title */
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--blue-light);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Paragraphs */
+    .card p {
+      font-size: 0.97rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .card p strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Skills tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .tag {
+      background: rgba(0,87,255,0.12);
+      border: 1px solid rgba(0,87,255,0.28);
+      color: #a8c4ff;
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .tag:hover {
+      background: rgba(0,87,255,0.25);
+      border-color: var(--blue-light);
+    }
+
+    /* Services grid */
+    .services {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .service-item {
+      background: rgba(0,87,255,0.07);
+      border: 1px solid rgba(0,87,255,0.15);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: background 0.2s;
+    }
+
+    .service-item:hover { background: rgba(0,87,255,0.14); }
+
+    .service-item i {
+      color: var(--blue-light);
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .service-item span {
+      font-size: 0.88rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* CTA buttons */
+    .cta-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(0,87,255,0.35);
+    }
+
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(0,87,255,0.5); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+    /* ── Floating WhatsApp ── */
+    .wa-float {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+
+    .wa-tooltip {
+      background: #fff;
+      color: #111;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+    }
+
+    .wa-float:hover .wa-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .wa-btn {
+      width: 58px;
+      height: 58px;
+      background: var(--wa);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 6px 24px rgba(37,211,102,0.4);
+      animation: pulse-wa 2.5s ease infinite;
+      transition: transform 0.2s;
+    }
+
+    .wa-btn:hover { transform: scale(1.1); }
+
+    .wa-btn i {
+      font-size: 1.7rem;
+      color: #fff;
+    }
+
+    @keyframes pulse-wa {
+      0%, 100% { box-shadow: 0 6px 24px rgba(37,211,102,0.4); }
+      50%       { box-shadow: 0 6px 36px rgba(37,211,102,0.7); }
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .card { padding: 2rem 1.5rem; }
+      .profile-header { flex-direction: column; text-align: center; }
+      .profile-info h1 { font-size: 1.6rem; }
+      .services { grid-template-columns: 1fr; }
+      .cta-row { flex-direction: column; }
+      .btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+
+      <!-- Profile header -->
+      <div class="profile-header">
+        <div class="avatar-wrap">
+          <img src="img13.jpg" alt="Foto de Delmiro Bartolomeu">
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="profile-info">
+          <h1>Portal academico</h1>
+          <div class="role">Solicitação à distância</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Bio -->
+      <p class="sec-title">Sobre Nós</p>
+      <p>Somos <strong>Instituição academica que actua</strong>, exclusivamente na gestão de controle de historicos academicos.</p>
+      <p>Trabalhamos com uma<strong> Portal Académico</strong>,  que permite o aluno a ter o controle geral das suas informações academica, dando uma modernização no sector educacional tornando o capital humano mais evoluido para os novos desafios.</p>
+      <div class="divider"></div>
+
+      <!-- Stack -->
+      <p class="sec-title">Solicitação:</p>
+      <div class="tags">
+        <span class="tag">Historico academico</span>
+        <span class="tag">Boletim de nota</span>
+        <span class="tag">Certidicados</span>
+        <span class="tag">Comprovativo de propinas</span>
+        <span class="tag">Cartão escolar</span>
+        <span class="tag">Declaração academica</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Services -->
+      <p class="sec-title">O que oferecemos</p>
+      <div class="services">
+        <div class="service-item"><i class="fas fa-building"></i><span></span></div>
+        <div class="service-item"><i class="fas fa-bullhorn"></i><span>Tecnologia Moderna</span></div>
+        <div class="service-item"><i class="fas fa-briefcase"></i><span>Controle geral</span></div>
+        <div class="service-item"><i class="fas fa-server"></i><span>0% de Fila</span></div>
+      </div>
+
+      <p>Entregamos qualidade nos nossos serviços contando com uma equipa atenta para atender 24h por dia, trazendo a satisfação de 98% dos nossos usuários, atendendo assim as necessidades dos nossos usuários.</p>
+
+      <!-- CTA -->
+      <div class="cta-row">
+        <a href="https://wa.me/244932381213" target="_blank" class="btn btn-primary">
+          <i class="fab fa-whatsapp"></i> Fale comigo
+        </a>
+        <a href="index.html" class="btn btn-ghost">
+          <i class="fas fa-arrow-left"></i> Voltar ao início
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp -->
+  <div class="wa-float">
+    <div class="wa-tooltip">💬 Vamos conversar!</div>
+    <a class="wa-btn" href="https://wa.me/244932381213" target="_blank" aria-label="Contactar via WhatsApp">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+  </div>
+
+</body>
+</html>

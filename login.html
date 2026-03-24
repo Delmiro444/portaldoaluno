@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portal Académico — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --blue:   #1a83fc;
+      --indigo: #0038ff;
+      --pink:   #db0a61;
+      --gold:   #f0e130;
+      --dark:   #07090f;
+      --dark2:  #0d1120;
+      --glass:  rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.13);
+      --text:   #ffffff;
+      --muted:  rgba(255,255,255,0.58);
+      --grad:   linear-gradient(110deg, #1a83fc, #0038ff, #db0a61);
+      --ease:   cubic-bezier(.4,0,.2,1);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── MESH BG ───────────────────────────────────── */
+    .mesh {
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse 70% 60% at 5%  0%,  rgba(26,131,252,.28) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 95% 90%,  rgba(219,10,97,.22)  0%, transparent 65%),
+        radial-gradient(ellipse 40% 50% at 50% 50%,  rgba(0,56,255,.10)   0%, transparent 70%),
+        #07090f;
+    }
+
+    /* ── NOISE ─────────────────────────────────────── */
+    body::after {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity:.3;
+    }
+
+    /* ── HEADER ────────────────────────────────────── */
+    header {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px,5vw,60px);
+      background: rgba(7,9,15,.80);
+      backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; font-style: italic;
+      background: var(--grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      user-select: none;
+    }
+    .nav-menu { display:flex; gap:8px; list-style:none; }
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 8px 18px;
+      border-radius: 99px;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .header-links { display:flex; gap:6px; }
+    .header-link {
+      color: var(--muted); text-decoration:none;
+      font-size:.875rem; font-weight:500;
+      padding: 7px 16px; border-radius:99px;
+      border: 1px solid transparent;
+      transition: all .25s var(--ease);
+    }
+    .header-link:hover { color:var(--text); background:var(--glass); border-color:var(--border); }
+
+    .header-cta {
+      color: var(--dark); background: var(--text);
+      font-weight:700; font-size:.875rem;
+      padding: 8px 20px; border-radius:99px;
+      text-decoration:none; margin-left:6px;
+      transition: all .25s var(--ease);
+    }
+    .header-cta:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(255,255,255,.18); }
+
+    /* hide links on small screens */
+    @media (max-width:600px) {
+      .header-links { display:none; }
+    }
+
+    /* ── PAGE WRAPPER ──────────────────────────────── */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── LEFT PANEL ────────────────────────────────── */
+    .left {
+      display: flex; flex-direction: column;
+      justify-content: center; padding: 100px clamp(32px,6vw,80px) 60px;
+      animation: fadeLeft .7s var(--ease) both;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap:8px;
+      font-size:.75rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      color: var(--gold);
+      background: rgba(240,225,48,.08); border:1px solid rgba(240,225,48,.22);
+      padding:5px 14px; border-radius:99px;
+      margin-bottom:28px; width:fit-content;
+    }
+
+    .left h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+      line-height: 1.08; letter-spacing:-.02em;
+      margin-bottom: 20px;
+    }
+    .left h1 em {
+      font-style: italic;
+      background: var(--grad);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    .left p {
+      color: var(--muted); font-size:1.05rem; line-height:1.72;
+      max-width: 500px; margin-bottom:40px;
+    }
+
+    /* Feature pills */
+    .features {
+      display:flex; flex-wrap:wrap; gap:12px;
+      margin-bottom:44px;
+    }
+    .feat {
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--glass); border:1px solid var(--border);
+      padding:8px 16px; border-radius:99px;
+      font-size:.85rem; font-weight:500; color:var(--muted);
+    }
+    .feat i { color:var(--blue); font-size:.8em; }
+
+    /* Stats row */
+    .stats { display:flex; gap:clamp(20px,3vw,48px); flex-wrap:wrap; }
+    .stat-val {
+      font-family:'DM Serif Display',serif;
+      font-size:clamp(1.6rem,3vw,2.4rem);
+      background:var(--grad);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; line-height:1;
+    }
+    .stat-lbl { font-size:.75rem; color:var(--muted); margin-top:3px; letter-spacing:.05em; text-transform:uppercase; }
+
+    /* ── RIGHT PANEL ───────────────────────────────── */
+    .right {
+      display:flex; align-items:center; justify-content:center;
+      padding: 100px 40px 60px;
+      border-left: 1px solid var(--border);
+      background: rgba(255,255,255,.025);
+      animation: fadeRight .7s var(--ease) both;
+    }
+
+    .card {
+      width:100%; max-width:400px;
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding: 40px 36px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.35);
+      position:relative; overflow:hidden;
+    }
+    .card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; height:3px;
+      background:var(--grad);
+    }
+
+    .card-title {
+      font-family:'DM Serif Display',serif;
+      font-size:1.8rem; margin-bottom:6px;
+    }
+    .card-sub { color:var(--muted); font-size:.9rem; margin-bottom:32px; }
+
+    /* Inputs */
+    .field { margin-bottom:20px; }
+    .field label {
+      display:block; font-size:.8rem; font-weight:600;
+      letter-spacing:.05em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:8px;
+    }
+
+    .input-wrap { position:relative; }
+    .input-wrap i.prefix {
+      position:absolute; left:16px; top:50%; transform:translateY(-50%);
+      color:var(--muted); font-size:.9rem; pointer-events:none;
+    }
+
+    .field input {
+      width:100%; padding:13px 16px 13px 44px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      border-radius:12px;
+      color:var(--text); font-family:'Outfit',sans-serif; font-size:.95rem;
+      outline:none;
+      transition: all .25s var(--ease);
+    }
+    .field input::placeholder { color: rgba(255,255,255,.3); }
+    .field input:focus {
+      border-color: rgba(26,131,252,.6);
+      background: rgba(26,131,252,.07);
+      box-shadow: 0 0 0 3px rgba(26,131,252,.15);
+    }
+
+    .eye-btn {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer;
+      color:var(--muted); font-size:.95rem;
+      transition:color .2s; padding:4px;
+    }
+    .eye-btn:hover { color:var(--text); }
+
+    /* Forgot */
+    .forgot {
+      display:block; text-align:right;
+      font-size:.8rem; color:var(--muted);
+      text-decoration:none; margin-top:-12px; margin-bottom:28px;
+      transition:color .2s;
+    }
+    .forgot:hover { color:var(--text); }
+
+    /* Submit */
+    .btn-submit {
+      width:100%; padding:14px;
+      background:var(--grad); background-size:200%;
+      border:none; border-radius:12px;
+      font-family:'Outfit',sans-serif; font-size:1rem; font-weight:700;
+      color:#fff; cursor:pointer;
+      box-shadow:0 8px 28px rgba(26,131,252,.32);
+      transition: all .3s var(--ease);
+      display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(26,131,252,.42); }
+    .btn-submit:active { transform:translateY(0); }
+
+    /* Loading state */
+    .btn-submit.loading { pointer-events:none; opacity:.75; }
+    .spinner { display:none; width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; animation:spin .6s linear infinite; }
+    .btn-submit.loading .spinner { display:block; }
+    .btn-submit.loading .btn-text { display:none; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* Divider */
+    .divider {
+      display:flex; align-items:center; gap:12px;
+      margin:24px 0; color:var(--muted); font-size:.8rem;
+    }
+    .divider::before, .divider::after {
+      content:''; flex:1; height:1px; background:var(--border);
+    }
+
+    /* Social */
+    .socials { display:flex; gap:12px; }
+    .soc-btn {
+      flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px; border-radius:10px;
+      background:rgba(255,255,255,.05); border:1px solid var(--border);
+      color:var(--muted); font-size:.85rem; font-weight:500;
+      text-decoration:none; cursor:pointer;
+      transition:all .25s var(--ease);
+    }
+    .soc-btn:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.25); color:var(--text); }
+    .soc-btn i { font-size:1rem; }
+
+    /* Register link */
+    .register {
+      margin-top:24px; text-align:center;
+      font-size:.875rem; color:var(--muted);
+    }
+    .register a { color:var(--text); font-weight:600; text-decoration:none; transition:color .2s; }
+    .register a:hover { color:var(--gold); }
+
+    /* Error state */
+    .field.error input { border-color: rgba(219,10,97,.6); box-shadow:0 0 0 3px rgba(219,10,97,.12); }
+    .error-msg { font-size:.78rem; color:#fb7185; margin-top:6px; display:none; }
+    .field.error .error-msg { display:block; }
+
+    /* ── SEARCH BAR ─────────────────────────────────── */
+    .search-bar {
+      display:flex; align-items:center; gap:0;
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:99px; overflow:hidden;
+      transition:all .25s var(--ease);
+    }
+    .search-bar:focus-within { border-color:rgba(26,131,252,.5); box-shadow:0 0 0 3px rgba(26,131,252,.1); }
+    .search-bar i { padding:0 14px; color:var(--muted); font-size:.85rem; }
+    .search-bar input {
+      background:none; border:none; outline:none;
+      color:var(--text); font-family:'Outfit',sans-serif; font-size:.875rem;
+      padding:9px 0; width:160px;
+    }
+    .search-bar input::placeholder { color:var(--muted); }
+    .search-bar button {
+      background:rgba(26,131,252,.15); border:none; border-left:1px solid var(--border);
+      color:var(--blue); font-family:'Outfit',sans-serif; font-size:.8rem; font-weight:600;
+      padding:9px 16px; cursor:pointer;
+      transition:background .2s;
+    }
+    .search-bar button:hover { background:rgba(26,131,252,.28); }
+
+    /* ── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width:768px) {
+      .page { grid-template-columns:1fr; }
+      .right { border-left:none; border-top:1px solid var(--border); padding:60px 24px; }
+      .left { padding:100px 24px 40px; }
+    }
+
+    /* ── ANIMATIONS ─────────────────────────────────── */
+    @keyframes fadeLeft  { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:none} }
+    @keyframes fadeRight { from{opacity:0;transform:translateX( 30px)} to{opacity:1;transform:none} }
+
+    /* ── TOAST ──────────────────────────────────────── */
+    .toast {
+      position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px);
+      background:rgba(13,17,32,.95); border:1px solid var(--border);
+      border-radius:12px; padding:14px 24px;
+      font-size:.9rem; color:var(--text);
+      display:flex; align-items:center; gap:12px;
+      box-shadow:0 16px 40px rgba(0,0,0,.4);
+      opacity:0; pointer-events:none; z-index:999;
+      transition:all .35s var(--ease);
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:all; }
+    .toast.success i { color:#4ade80; }
+    .toast.error   i { color:#fb7185; }
+     /* ─── HAMBURGER ─────────────────────────── */
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:1101; }
+    .hamburger span { display:block; width:26px; height:2px; background:#fff; border-radius:99px; transition:0.3s; }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.active span:nth-child(2) { opacity:0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; }
+    .overlay.active { display:block; }
+
+    @media (max-width:768px) {
+      .hamburger { display:flex; }
+      .nav-menu {
+        position:fixed; top:0; right:-100%; flex-direction:column; align-items:center;
+        justify-content:center; background: rgba(10,12,18,0.97);
+        width:75%; height:100vh; gap:12px; transition: right 0.35s ease; z-index:1100;
+        border-left: 1px solid var(--border);
+      }
+      .nav-menu.active { right:0; }
+      .nav-link { font-size:1.2rem; }
+      header { padding: 0 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mesh"></div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">Portal Académico</div>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    <ul class="nav-menu" id="nav-menu">
+     
+      <li><a href="equipa.html" class="nav-link"><i class="fas fa-users" style="margin-right:6px;font-size:.8em"></i>Equipa</a></li>
+      <li><a href="Serviços.html" class="nav-link"><i class="fas fa-cog" style="margin-right:6px;font-size:.8em"></i>Serviços</a></li>
+    </ul>
+  </header>
+
+<!-- MAIN -->
+<div class="page">
+
+  <!-- LEFT — Info -->
+  <section class="left">
+    <div class="eyebrow"><i class="fas fa-star"></i> Área do Aluno</div>
+
+    <h1>Acessa o teu<br><em>perfil académico</em></h1>
+
+    <p>Controla toda a tua documentação académica num só lugar — notas, certificados, declarações e muito mais, disponíveis 24 horas por dia sem filas.</p>
+
+    <div class="features">
+      <div class="feat"><i class="fas fa-file-alt"></i> Documentos Online</div>
+      <div class="feat"><i class="fas fa-clock"></i> Acesso 24/7</div>
+      <div class="feat"><i class="fas fa-lock"></i> 100% Seguro</div>
+      <div class="feat"><i class="fas fa-mobile-alt"></i> Disponível em Mobile</div>
+    </div>
+
+    <div class="stats">
+      <div>
+        <div class="stat-val">24/7</div>
+        <div class="stat-lbl">Disponibilidade</div>
+      </div>
+      <div>
+        <div class="stat-val">0</div>
+        <div class="stat-lbl">Filas</div>
+      </div>
+      <div>
+        <div class="stat-val">+12</div>
+        <div class="stat-lbl">Documentos</div>
+      </div>
+      <div>
+        <div class="stat-val">100%</div>
+        <div class="stat-lbl">Digital</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT — Login Form -->
+  <section class="right">
+    <div class="card">
+      <h2 class="card-title">Bem-vindo de volta</h2>
+      <p class="card-sub">Entra na tua conta para continuar</p>
+
+      <!-- Email -->
+      <div class="field" id="fieldEmail">
+        <label for="email">E-mail</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope prefix"></i>
+          <input type="email" id="email" placeholder="o.teu@email.com" autocomplete="email"/>
+        </div>
+        <span class="error-msg">Introduz um e-mail válido.</span>
+      </div>
+
+      <!-- Password -->
+      <div class="field" id="fieldPass">
+        <label for="senha">Senha</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock prefix"></i>
+          <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password"/>
+          <button class="eye-btn" id="toggleSenha" type="button" aria-label="Mostrar senha">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <span class="error-msg">A senha deve ter pelo menos 6 caracteres.</span>
+      </div>
+
+      <a href="#" class="forgot">Esqueceste a senha?</a>
+
+      <!-- Submit -->
+      <button class="btn-submit" id="btnEntrar" type="button">
+        <div class="spinner"></div>
+        <span class="btn-text"><i class="fas fa-arrow-right-to-bracket"></i> Entrar na Conta</span>
+      </button>
+
+      <!-- Social login -->
+      <div class="divider">ou entra com</div>
+      <div class="socials">
+        <a class="soc-btn" href="#" title="Google">
+          <i class="fab fa-google"></i> Google
+        </a>
+        <a class="soc-btn" href="#" title="Facebook">
+          <i class="fab fa-facebook-f"></i> Facebook
+        </a>
+        <a class="soc-btn" href="#" title="LinkedIn">
+          <i class="fab fa-linkedin-in"></i> LinkedIn
+        </a>
+      </div>
+
+      <!-- Register -->
+      <p class="register">
+        Não tens conta? <a href="#">Regista-te gratuitamente</a>
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fas fa-circle-check"></i>
+  <span id="toastMsg">Mensagem</span>
+</div>
+
+<script>
+
+
+ // ─── HAMBURGER ───────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const navMenu   = document.getElementById('nav-menu');
+    const overlay   = document.getElementById('overlay');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      navMenu.classList.toggle('active');
+      overlay.classList.toggle('active');
+    });
+    overlay.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMenu.classList.remove('active');
+      overlay.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMenu.classList.remove('active');
+      overlay.classList.remove('active');
+    }));
+
+  /* ── Toggle senha ───────────────────────────── */
+  const senhaInput   = document.getElementById('senha');
+  const toggleSenha  = document.getElementById('toggleSenha');
+  const eyeIcon      = document.getElementById('eyeIcon');
+
+  toggleSenha.addEventListener('click', () => {
+    const isPass = senhaInput.type === 'password';
+    senhaInput.type = isPass ? 'text' : 'password';
+    eyeIcon.className = isPass ? 'fas fa-eye-slash' : 'fas fa-eye';
+  });
+
+  /* ── Toast ──────────────────────────────────── */
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon  = toast.querySelector('i');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.className = `toast ${type} show`;
+    icon.className  = type === 'success' ? 'fas fa-circle-check' : 'fas fa-circle-xmark';
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  /* ── Validation ─────────────────────────────── */
+  function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  /* ── Login ──────────────────────────────────── */
+  document.getElementById('btnEntrar').addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    const senha = senhaInput.value.trim();
+    const btn   = document.getElementById('btnEntrar');
+
+    const fEmail = document.getElementById('fieldEmail');
+    const fPass  = document.getElementById('fieldPass');
+
+    // Reset errors
+    fEmail.classList.remove('error');
+    fPass.classList.remove('error');
+
+    let valid = true;
+    if (!validateEmail(email)) { fEmail.classList.add('error'); valid = false; }
+    if (senha.length < 6)      { fPass.classList.add('error');  valid = false; }
+    if (!valid) return;
+
+    // Simulate loading
+    btn.classList.add('loading');
+    await new Promise(r => setTimeout(r, 1600));
+    btn.classList.remove('loading');
+
+    showToast('Login realizado com sucesso! A redirecionar…', 'success');
+    setTimeout(() => { window.location.href = 'Home.html'; }, 2000);
+  });
+
+  /* ── Enter key ──────────────────────────────── */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btnEntrar').click();
+  });
+
+  /* ── Search ─────────────────────────────────── */
+  function handleSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (q) showToast(`A pesquisar por: "${q}"`, 'success');
+  }
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSearch();
+  });
+
+  
+</script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Académico — Equipa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --blue:   #1a83fc;
+      --indigo: #0038ff;
+      --pink:   #db0a61;
+      --gold:   #f7c948;
+      --dark:   #07090f;
+      --dark2:  #0d1120;
+      --glass:  rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.10);
+      --text:   #ffffff;
+      --muted:  rgba(255,255,255,0.60);
+      --grad:   linear-gradient(110deg, #1a83fc, #0038ff, #db0a61);
+      --ease:   cubic-bezier(.4,0,.2,1);
+      --r:      16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ── SCROLLBAR ─────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 99px; }
+
+    /* ── MESH ──────────────────────────────────── */
+    .mesh {
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse 75% 60% at 10% 10%, rgba(26,131,252,.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 90% 85%, rgba(219,10,97,.18)  0%, transparent 60%),
+        radial-gradient(ellipse 45% 50% at 55% 45%, rgba(0,56,255,.09)   0%, transparent 65%),
+        var(--dark);
+    }
+
+    /* ── NOISE ─────────────────────────────────── */
+    body::after {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity:.28;
+    }
+
+    /* ── HEADER ────────────────────────────────── */
+    header {
+      position: fixed; top:0; left:0; right:0; z-index:1000;
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px,5vw,60px);
+      background: rgba(7,9,15,.82);
+      backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      transition: height .3s var(--ease);
+    }
+    header.scrolled { height: 60px; background: rgba(7,9,15,.96); }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; font-style: italic;
+      background: var(--grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; user-select: none;
+    }
+
+    nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: var(--muted); text-decoration: none;
+      font-weight: 500; font-size: .875rem;
+      padding: 8px 16px; border-radius: 99px;
+      border: 1px solid transparent;
+      transition: all .25s var(--ease);
+    }
+    .nav-link:hover, .nav-link.active { color: var(--text); background: var(--glass); border-color: var(--border); }
+    .nav-link i { font-size: .8em; margin-right: 5px; }
+
+    .nav-cta {
+      color: var(--dark); background: var(--text);
+      font-weight: 700; font-size: .875rem;
+      padding: 8px 20px; border-radius: 99px;
+      text-decoration: none; margin-left: 6px;
+      transition: all .25s var(--ease);
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,.18); }
+
+    /* ── HAMBURGER ─────────────────────────────── */
+    .hamburger {
+      display: none; flex-direction: column;
+      justify-content: center; gap: 5px;
+      cursor: pointer; z-index: 1101;
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--glass); border: 1px solid var(--border); padding: 8px;
+    }
+    .hamburger span { display: block; height: 2px; background: var(--text); border-radius: 99px; transition: all .3s var(--ease); }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+    .hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+    .scrim { position:fixed; inset:0; z-index:1050; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .3s; }
+    .scrim.open { opacity:1; pointer-events:all; }
+
+    .drawer {
+      position:fixed; top:0; right:-100%; bottom:0;
+      width: min(320px,85vw); z-index:1100;
+      background: rgba(13,17,32,.97); backdrop-filter:blur(30px);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 100px 32px 40px; gap: 8px;
+      transition: right .38s var(--ease);
+    }
+    .drawer.open { right:0; }
+    .drawer .nav-link { font-size:1.05rem; padding:14px 20px; border-radius:14px; }
+    .drawer .nav-cta  { margin:16px 0 0; justify-content:center; padding:14px; font-size:1rem; text-align:center; }
+
+    @media (max-width:820px) { nav { display:none; } .hamburger { display:flex; } }
+
+    /* ── HERO ──────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px clamp(20px,6vw,80px) 80px;
+      position: relative; overflow: hidden;
+    }
+
+    /* Grid lines */
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 820px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 99px; padding: 7px 18px;
+      font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+      animation: fadeDown .7s var(--ease) both;
+    }
+    .hero-badge i { color: var(--gold); }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+      line-height: 1.07; letter-spacing: -.03em;
+      margin-bottom: 22px;
+      animation: fadeUp .8s .1s var(--ease) both;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: var(--grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--muted); max-width: 540px;
+      margin: 0 auto 36px; line-height: 1.72;
+      animation: fadeUp .8s .2s var(--ease) both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp .8s .3s var(--ease) both;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--grad);
+      color: #fff; font-weight: 700; font-size: .95rem;
+      padding: 14px 32px; border-radius: 99px;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(26,131,252,.32);
+      transition: all .3s var(--ease);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(26,131,252,.45); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--glass); color: var(--text);
+      font-weight: 500; font-size: .95rem;
+      padding: 14px 32px; border-radius: 99px;
+      text-decoration: none; border: 1px solid var(--border); cursor: pointer;
+      transition: all .3s var(--ease);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); transform: translateY(-2px); }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 32px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      color: var(--muted); font-size: .73rem; letter-spacing: .1em; text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
+
+    /* ── STATS STRIP ───────────────────────────── */
+    .stats-strip {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      border-top: 1px solid rgb(0, 119, 255);
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      position: relative; z-index: 1;
+    }
+
+    .stat {
+      flex: 1; min-width: 160px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 36px 20px;
+      border-right: 1px solid rgb(0, 119, 255);
+      transition: background .3s;
+    }
+    .stat:last-child { border-right: none; }
+    .stat:hover { background: rgb(223, 19, 155); }
+
+    .stat-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 700;
+      background: var(--grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1;
+    }
+    .stat-label { font-size: .78rem; color: #444; margin-top: 5px; text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+
+    /* ── TICKER ────────────────────────────────── */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.02);
+      padding: 14px 0; position: relative; z-index: 1;
+    }
+    .ticker-track {
+      display: flex; width: max-content;
+      animation: scroll-x 22s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes scroll-x { to { transform: translateX(-50%); } }
+    .ticker-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 32px; font-size: .83rem; font-weight: 500;
+      color: var(--muted); white-space: nowrap;
+      border-right: 1px solid var(--border);
+      transition: color .2s;
+    }
+    .ticker-item:hover { color: var(--text); }
+    .ticker-item i { color: var(--gold); font-size: .9em; }
+
+    /* ── SECTION COMMON ────────────────────────── */
+    .section { padding: clamp(60px,10vw,110px) clamp(20px,6vw,80px); max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .section-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .section-label::before { content:''; width:22px; height:2px; background:var(--grad); border-radius:99px; }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.12; letter-spacing: -.02em; margin-bottom: 14px;
+    }
+    .section-title em { font-style:italic; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .section-body { color: var(--muted); font-size: 1rem; line-height: 1.75; max-width: 540px; }
+
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header .section-body { margin: 0 auto; }
+
+    /* ── BANNER SLIDER ─────────────────────────── */
+    .banner-wrap { position: relative; z-index: 1; padding: clamp(60px,8vw,100px) clamp(20px,5vw,60px); max-width: 1200px; margin: 0 auto; }
+
+    .slider-outer {
+      overflow: hidden; border-radius: 24px; border: 1px solid var(--border);
+    }
+    .slider-track { display: flex; transition: transform .55s var(--ease); }
+
+    .slide {
+      min-width: 100%;
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: center; gap: 40px;
+      padding: clamp(44px,6vw,72px) clamp(32px,5vw,64px);
+      position: relative; overflow: hidden;
+    }
+    .slide::before { content:''; position:absolute; inset:0; background:var(--grad); opacity:.07; }
+
+    .slide-badge {
+      display: inline-flex; align-items: center; gap:6px;
+      font-size:.72rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--gold); background:rgba(247,201,72,.08); border:1px solid rgba(247,201,72,.2);
+      padding:4px 12px; border-radius:99px; margin-bottom:14px;
+    }
+    .slide-content { position: relative; z-index:1; }
+    .slide-content h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.6rem,4vw,2.8rem);
+      line-height: 1.1; margin-bottom: 14px;
+    }
+    .slide-content p { color: var(--muted); max-width: 440px; line-height: 1.7; }
+
+    .slide-icon {
+      position:relative; z-index:1; flex-shrink:0;
+      width: clamp(100px,13vw,155px); height: clamp(100px,13vw,155px);
+      border-radius: 50%; display:flex; align-items:center; justify-content:center;
+      font-size: clamp(2.5rem,6vw,4.5rem);
+      background: var(--glass); border: 1px solid var(--border);
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+    .slider-controls {
+      display: flex; align-items:center; justify-content:space-between;
+      margin-top: 22px;
+    }
+    .sdots { display:flex; gap:8px; }
+    .sdot {
+      height:8px; border-radius:99px; cursor:pointer;
+      background:var(--border); width:8px; border:none;
+      transition: all .3s var(--ease);
+    }
+    .sdot.active { width:28px; background:var(--blue); }
+    .sarrows { display:flex; gap:10px; }
+    .sarrow {
+      width:44px; height:44px; border-radius:50%;
+      background:var(--glass); border:1px solid var(--border);
+      color:var(--text); font-size:.9rem; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:all .25s var(--ease);
+    }
+    .sarrow:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.28); }
+
+    @media(max-width:600px) { .slide{grid-template-columns:1fr} .slide-icon{display:none} }
+
+    /* ── SERVICES GRID ─────────────────────────── */
+    .services-bg {
+      background: rgba(255,255,255,.02);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px,100%),1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 32px 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      position: relative; overflow: hidden;
+      transition: all .3s var(--ease);
+    }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--grad); opacity:0; transition:opacity .3s; }
+    .card:hover { transform:translateY(-5px); border-color:rgba(255,255,255,.2); box-shadow:0 24px 60px rgba(0,0,0,.28); }
+    .card:hover::before { opacity:1; }
+
+    .card-icon {
+      width:52px; height:52px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem;
+      background:rgba(26,131,252,.1); border:1px solid rgba(26,131,252,.2);
+      transition:transform .3s var(--ease);
+    }
+    .card:hover .card-icon { transform:scale(1.1) rotate(-5deg); }
+    .card h3 { font-size:1.05rem; font-weight:600; }
+    .card p { color:var(--muted); font-size:.88rem; line-height:1.7; flex:1; }
+
+    /* ── TEAM SECTION ──────────────────────────── */
+    .team-section { overflow: hidden; position: relative; z-index: 1; padding: clamp(60px,8vw,100px) 0; }
+
+    .team-scroll { overflow:hidden; }
+    .team-track {
+      display: flex; gap: 20px; width: max-content;
+      padding: 10px 24px;
+      animation: scroll-h 20s linear infinite;
+    }
+    .team-track:hover { animation-play-state: paused; }
+    @keyframes scroll-h { to { transform: translateX(-50%); } }
+
+    .team-card {
+      min-width: 240px;
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px 24px;
+      text-align: center; flex-shrink: 0;
+      transition: all .3s var(--ease);
+      position: relative; overflow: hidden;
+    }
+    .team-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--grad); opacity:0; transition:opacity .3s; }
+    .team-card:hover { transform:translateY(-6px); border-color:rgba(255,255,255,.22); }
+    .team-card:hover::before { opacity:1; }
+
+    .team-avatar {
+      width:70px; height:70px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; margin:0 auto 18px;
+      background:var(--grad);
+      border: 2px solid var(--border);
+    }
+    .team-card h3 { font-family:'DM Serif Display',serif; font-size:1.05rem; margin-bottom:6px; }
+    .team-card .role {
+      font-size:.75rem; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.07em;
+    }
+    .team-dept-badge {
+      display:inline-block; margin-top:12px;
+      font-size:.7rem; font-weight:600; letter-spacing:.06em;
+      color:var(--gold); background:rgba(247,201,72,.08);
+      border:1px solid rgba(247,201,72,.2);
+      padding:3px 10px; border-radius:99px;
+    }
+
+    /* ── FOOTER ────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: clamp(48px,7vw,72px) clamp(20px,5vw,60px) clamp(28px,4vw,40px);
+      position: relative; z-index: 1;
+      background: rgba(0,0,0,.25);
+    }
+
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 40px;
+    }
+
+    .footer-logo {
+      font-family: 'DM Serif Display',serif;
+      font-size: 1.2rem; font-style:italic;
+      background: var(--grad);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; display:block; margin-bottom:12px;
+    }
+    .footer-brand p { color:var(--muted); font-size:.88rem; line-height:1.7; max-width:280px; }
+
+    .footer-col h4 {
+      font-weight:700; font-size:.75rem;
+      text-transform:uppercase; letter-spacing:.1em;
+      color:var(--gold); margin-bottom:16px;
+    }
+    .footer-col a, .footer-col p {
+      display:block; color:var(--muted); font-size:.875rem;
+      text-decoration:none; margin-bottom:9px; transition:color .2s;
+    }
+    .footer-col a:hover { color:var(--text); }
+    .footer-col .contact-item { display:flex; align-items:center; gap:8px; }
+    .footer-col .contact-item i { color:var(--gold); font-size:.85rem; flex-shrink:0; }
+
+    .footer-bottom {
+      max-width:1200px; margin:32px auto 0;
+      padding-top:20px; border-top:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:12px;
+      font-size:.8rem; color:var(--muted);
+    }
+    .social-links { display:flex; gap:14px; }
+    .social-links a {
+      color:var(--muted); text-decoration:none;
+      font-size:1rem; transition:all .25s;
+      width:34px; height:34px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      background:var(--glass); border:1px solid var(--border);
+    }
+    .social-links a:hover { color:var(--text); background:rgba(255,255,255,.1); transform:translateY(-2px); }
+
+    @media(max-width:900px) { .footer-inner { grid-template-columns:1fr 1fr; } }
+    @media(max-width:560px) { .footer-inner { grid-template-columns:1fr; } }
+
+    /* ── ANIMATIONS ────────────────────────────── */
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:none} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:none} }
+
+    .reveal { opacity:0; transform:translateY(26px); transition:opacity .65s var(--ease), transform .65s var(--ease); }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ── BACK TO TOP ───────────────────────────── */
+    #topBtn {
+      position:fixed; bottom:28px; right:28px; z-index:900;
+      width:48px; height:48px; border-radius:50%;
+      background:var(--indigo); color:var(--text);
+      border:none; cursor:pointer; font-size:1rem;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 8px 24px rgba(0,56,255,.35);
+      opacity:0; pointer-events:none; transform:translateY(12px);
+      transition:all .3s var(--ease);
+    }
+    #topBtn.show { opacity:1; pointer-events:all; transform:translateY(0); }
+    #topBtn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,56,255,.5); }
+  </style>
+</head>
+<body>
+
+<div class="mesh"></div>
+
+<!-- SCRIM & DRAWER -->
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <a href="Home.html"  class="nav-link"><i class="fas fa-house"></i> Home</a>
+  <a href="equipa.html" class="nav-link active"><i class="fas fa-users"></i> Equipa</a>
+  <a href="Serviços.html" class="nav-link"><i class="fas fa-cog"></i> Serviços</a>
+  <a href="index.html" class="nav-cta">Aceder ao Portal</a>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="logo">Portal Académico</div>
+  <nav>
+    <a href="index.html"   class="nav-link"><i class="fas fa-house"></i> Home</a>
+    <a href="Serviços.html" class="nav-link"><i class="fas fa-cog"></i> Serviços</a>
+    <a href="area do aluno.html"  class="nav-cta">Aceder ao Portal</a>
+  </nav>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-star"></i> Portal Académico Oficial</div>
+
+    <h1>Equipa técnica<br><em>preparada</em><br>ao teu dispor</h1>
+
+    <p>Atendimento eficiente e inovador que impulsiona o crescimento da nossa instituição, com departamentos treinados para solucionar qualquer desafio.</p>
+
+    <div class="hero-actions">
+      
+      <a href="nossa equipa.html" class="btn-ghost"><i class="fas fa-cog"></i> Conhecer a Equipa</a>
+    </div>
+  </div>
+ 
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat">
+    <div class="stat-icon">🎓</div>
+    <div class="stat-number">5.200+</div>
+    <div class="stat-label">Alunos Cadastrados</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">📄</div>
+    <div class="stat-number">12.000+</div>
+    <div class="stat-label">Documentos Emitidos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">⏱️</div>
+    <div class="stat-number">Seg–Sex</div>
+    <div class="stat-label">Suporte Disponível</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-number">100%</div>
+    <div class="stat-label">Taxa de Resultados</div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <div class="ticker-item"><i class="fas fa-graduation-cap"></i> Certificados</div>
+    <div class="ticker-item"><i class="fas fa-file-alt"></i> Declarações</div>
+    <div class="ticker-item"><i class="fas fa-id-card"></i> Cartões Escolares</div>
+    <div class="ticker-item"><i class="fas fa-receipt"></i> Comprovativos</div>
+    <div class="ticker-item"><i class="fas fa-book"></i> Histórico Académico</div>
+    <div class="ticker-item"><i class="fas fa-award"></i> Diplomas</div>
+    <div class="ticker-item"><i class="fas fa-scroll"></i> Atestados</div>
+    <div class="ticker-item"><i class="fas fa-envelope"></i> Correspondências</div>
+    <div class="ticker-item"><i class="fas fa-graduation-cap"></i> Certificados</div>
+    <div class="ticker-item"><i class="fas fa-file-alt"></i> Declarações</div>
+    <div class="ticker-item"><i class="fas fa-id-card"></i> Cartões Escolares</div>
+    <div class="ticker-item"><i class="fas fa-receipt"></i> Comprovativos</div>
+    <div class="ticker-item"><i class="fas fa-book"></i> Histórico Académico</div>
+    <div class="ticker-item"><i class="fas fa-award"></i> Diplomas</div>
+    <div class="ticker-item"><i class="fas fa-scroll"></i> Atestados</div>
+    <div class="ticker-item"><i class="fas fa-envelope"></i> Correspondências</div>
+  </div>
+</div>
+
+<!-- BANNER SLIDER -->
+<div class="banner-wrap" id="documentos">
+  <div class="section-header reveal">
+    <div class="section-label" style="justify-content:center">Documentos Disponíveis</div>
+    <h2 class="section-title">Tudo o que precisas,<br><em>num só lugar</em></h2>
+    <p class="section-body">Emissão rápida, segura e totalmente digitalizada de todos os documentos académicos.</p>
+  </div>
+
+  <div style="position:relative">
+    <div class="slider-outer">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slide">
+          <div class="slide-content">
+            <div class="slide-badge">✦ Documento</div>
+            <h2>Certificado<br>de Conclusão</h2>
+            <p>Emite o teu certificado de conclusão de curso com validade legal. Autenticado digitalmente e pronto para uso imediato.</p>
+          </div>
+          <div class="slide-icon">🎓</div>
+        </div>
+        <div class="slide">
+          <div class="slide-content">
+            <div class="slide-badge">✦ Disponível</div>
+            <h2>Declaração<br>de Notas</h2>
+            <p>Obtém a tua declaração de notas actualizada, com toda a trajetória académica organizada por semestre e disciplina.</p>
+          </div>
+          <div class="slide-icon">📊</div>
+        </div>
+        <div class="slide">
+          <div class="slide-content">
+            <div class="slide-badge">✦ Disponível</div>
+            <h2>Cartão<br>Escolar</h2>
+            <p>Segunda via com foto e QR Code de validação. Entregue em formato físico e digital de forma imediata.</p>
+          </div>
+          <div class="slide-icon">🪪</div>
+        </div>
+        <div class="slide">
+          <div class="slide-content">
+            <div class="slide-badge">✦ Disponível</div>
+            <h2>Comprovativo<br>de Mensalidade</h2>
+            <p>Comprovativo oficial de pagamento para fins fiscais, bancários ou candidatura a bolsas de estudo.</p>
+          </div>
+          <div class="slide-icon">🧾</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slider-controls">
+      <div class="sdots" id="sliderDots"></div>
+      <div class="sarrows">
+        <button class="sarrow" id="sPrev"><i class="fas fa-chevron-left"></i></button>
+        <button class="sarrow" id="sNext"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="services-bg" id="servicos">
+  <div class="section">
+    <div class="section-header reveal">
+      <div class="section-label" style="justify-content:center">Nossa Responsabilidade</div>
+      <h2 class="section-title">Protegemos<br><em>os teus dados</em></h2>
+      <p class="section-body">Toda a acção no teu perfil académico é realizada pelo próprio utilizador, com total gestão e controlo dos seus dados.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card reveal">
+        <div class="card-icon">🎧</div>
+        <h3>Suporte Disponível</h3>
+        <p>Em caso de anomalia, a nossa equipa de suporte está pronta para ajudar. Entra em contacto e resolve qualquer situação rapidamente.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">👥</div>
+        <h3>Equipa de Atendimento</h3>
+        <p>Pessoas especializadas para solucionar o teu problema e apresentar soluções com resultados satisfatórios e eficazes.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🔒</div>
+        <h3>Equipa de Segurança</h3>
+        <p>Preparada para proteger os teus dados com as melhores tecnologias de encriptação e protecção de dados disponíveis.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">⚡</div>
+        <h3>Acesso Rápido</h3>
+        <p>Trabalhamos para garantir um acesso rápido e satisfatório, permitindo resolver todos os teus pendentes académicos sem demora.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🛡️</div>
+        <h3>Responsabilidade Técnica</h3>
+        <p>A nossa equipa zela pela privacidade de cada utilizador. Apenas tu tens acesso ao teu próprio perfil académico.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">📚</div>
+        <h3>Departamento Académico</h3>
+        <p>Actualiza as notas dos alunos de forma contínua a cada avaliação e encerramento trimestral, sempre disponíveis no portal.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM -->
+<section class="team-section" id="equipa">
+  <div class="section" style="padding-bottom:40px">
+    <div class="section-header reveal">
+      <div class="section-label" style="justify-content:center">A Nossa Equipa</div>
+      <h2 class="section-title">Departamentos<br><em>de excelência</em></h2>
+      <p class="section-body">Departamentos treinados para solucionar problemas reais, com uma compreensão técnica elevada e foco no aluno.</p>
+    </div>
+  </div>
+
+  <div class="team-scroll">
+    <div class="team-track">
+      <div class="team-card">
+        
+        <h3>Departamento administrativo</h3>
+        <div class="role">Gestão & Estratégia</div>
+        <div class="team-dept-badge">Direcção</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Tecnologico</h3>
+        <div class="role">Tecnologia & Inovação </div>
+        <div class="team-dept-badge">Tech</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Psicologico</h3>
+        <div class="role">Ciências Aplicadas</div>
+        <div class="team-dept-badge">Investigação</div>
+      </div>
+      <div class="team-card">
+        
+        <h3>Departamento de Entertenimento</h3>
+        <div class="role">Design & Comunicação</div>
+        <div class="team-dept-badge">Criativo</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Jurídico</h3>
+        <div class="role">Direito & Compliance</div>
+        <div class="team-dept-badge">Jurídico</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Psicologico</h3>
+        <div class="role">Pedagogia Moderna</div>
+        <div class="team-dept-badge">Académico</div>
+      </div>
+      <!-- duplicates for seamless loop -->
+      <div class="team-card">
+        
+        <h3>Departamento administrativo</h3>
+        <div class="role">Gestão & Estratégia</div>
+        <div class="team-dept-badge">Direcção</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Tecnologico</h3>
+        <div class="role">Tecnologia & Inovação</div>
+        <div class="team-dept-badge">Tech</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Psicologico</h3>
+        <div class="role">Ciências Aplicadas</div>
+        <div class="team-dept-badge">Investigação</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento de Entertenimento</h3>
+        <div class="role">Design & Comunicação</div>
+        <div class="team-dept-badge">Criativo</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Jurídico</h3>
+        <div class="role">Direito & Compliance</div>
+        <div class="team-dept-badge">Jurídico</div>
+      </div>
+      <div class="team-card">
+       
+        <h3>Departamento Psicologico</h3>
+        <div class="role">Pedagogia Moderna</div>
+        <div class="team-dept-badge">Académico</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Portal Académico</span>
+      <p>Transformando a gestão académica com tecnologia e excelência ao serviço dos estudantes angolanos.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navegação</h4>
+      <a href="nossos cursos.html">Nossos Critérios</a>
+      <a href="equipa.html">Equipa</a>
+      <a href="Serviços.html">Serviços</a>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="footer-col">
+      <h4>Documentos</h4>
+      <a href="#">Certificado</a>
+      <a href="#">Declaração de Notas</a>
+      <a href="#">Cartão Escolar</a>
+      <a href="#">Comprovativo</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <p class="contact-item"><i class="fas fa-envelope"></i> contato@portal.ao</p>
+      <p class="contact-item"><i class="fas fa-phone"></i> +244 923 456 789</p>
+      <p class="contact-item"><i class="fab fa-instagram"></i> @portalacademico</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Portal Académico. Todos os direitos reservados.</span>
+    <div class="social-links">
+      <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+      <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+  </div>
+</footer>
+
+<button id="topBtn" aria-label="Voltar ao topo"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+  /* ── HAMBURGER ─────────────────────────────── */
+  const hamburger = document.getElementById('hamburger');
+  const drawer    = document.getElementById('drawer');
+  const scrim     = document.getElementById('scrim');
+
+  function openDrawer()  { hamburger.classList.add('open'); drawer.classList.add('open'); scrim.classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeDrawer() { hamburger.classList.remove('open'); drawer.classList.remove('open'); scrim.classList.remove('open'); document.body.style.overflow=''; }
+
+  hamburger.addEventListener('click', () => drawer.classList.contains('open') ? closeDrawer() : openDrawer());
+  scrim.addEventListener('click', closeDrawer);
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+
+  /* ── HEADER SHRINK ─────────────────────────── */
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+
+  /* ── SLIDER ────────────────────────────────── */
+  const track   = document.getElementById('sliderTrack');
+  const dotsEl  = document.getElementById('sliderDots');
+  const slides  = track.querySelectorAll('.slide');
+  let cur = 0, timer;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'sdot' + (i===0?' active':'');
+    d.addEventListener('click', () => { goto(i); resetTimer(); });
+    dotsEl.appendChild(d);
+  });
+  const dots = dotsEl.querySelectorAll('.sdot');
+
+  function goto(i) {
+    dots[cur].classList.remove('active');
+    cur = (i + slides.length) % slides.length;
+    dots[cur].classList.add('active');
+    track.style.transform = `translateX(-${cur*100}%)`;
+  }
+  function resetTimer() { clearInterval(timer); timer = setInterval(() => goto(cur+1), 5000); }
+
+  document.getElementById('sNext').addEventListener('click', () => { goto(cur+1); resetTimer(); });
+  document.getElementById('sPrev').addEventListener('click', () => { goto(cur-1); resetTimer(); });
+
+  // touch
+  let tx = 0;
+  track.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  track.addEventListener('touchend',   e => { const dx = e.changedTouches[0].clientX - tx; if(Math.abs(dx)>50){ dx<0?goto(cur+1):goto(cur-1); resetTimer(); } });
+
+  resetTimer();
+
+  /* ── REVEAL ─────────────────────────────────── */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold:.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ── BACK TO TOP ───────────────────────────── */
+  const topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 400));
+  topBtn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+</script>
+</body>
+</html>

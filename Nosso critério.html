@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal / Critérios</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue-start: #1a83fc;
+      --blue-mid: #0000ff;
+      --pink-end: #db0a61;
+      --gold: #f7c948;
+      --dark: #0a0c12;
+      --surface: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.65);
+      --gradient: linear-gradient(110deg, var(--blue-start), var(--blue-mid), var(--pink-end));
+      --transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+      --shadow: 0 24px 64px rgba(0,0,0,0.35);
+      --tropical: linear-gradient(90deg, #1a83fc, #0000ff, #db0a61);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0a0c12;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--blue-start); border-radius: 99px; }
+
+    /* ─── HEADER ─────────────────────────────── */
+    header {
+      position: fixed; top:0; left:0; right:0; z-index:1000;
+      padding: 0 40px;
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10,12,18,0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-menu { display:flex; gap:8px; list-style:none; }
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 8px 18px;
+      border-radius: 99px;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    /* ─── HAMBURGER ─────────────────────────── */
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:1101; }
+    .hamburger span { display:block; width:26px; height:2px; background:#fff; border-radius:99px; transition:0.3s; }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.active span:nth-child(2) { opacity:0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; }
+    .overlay.active { display:block; }
+
+    @media (max-width:768px) {
+      .hamburger { display:flex; }
+      .nav-menu {
+        position:fixed; top:0; right:-100%; flex-direction:column; align-items:center;
+        justify-content:center; background: rgba(10,12,18,0.97);
+        width:75%; height:100vh; gap:12px; transition: right 0.35s ease; z-index:1100;
+        border-left: 1px solid var(--border);
+      }
+      .nav-menu.active { right:0; }
+      .nav-link { font-size:1.2rem; }
+      header { padding: 0 20px; }
+    }
+
+    /* ─── HERO ───────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated mesh background */
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 50%, rgba(26,131,252,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 30%, rgba(219,10,97,0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 80%, rgba(0,0,255,0.15) 0%, transparent 60%);
+      animation: pulse-bg 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-bg {
+      0%   { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 1;   transform: scale(1.05); }
+    }
+
+    /* Floating grid lines */
+    .hero-grid {
+      position:absolute; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content { position:relative; z-index:1; max-width:800px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      backdrop-filter: blur(10px);
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .hero-badge i { color: var(--gold); }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      margin-bottom: 24px;
+      animation: fadeUp 0.9s 0.1s ease both;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 .gradient-word {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+     
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 12px;
+      animation: fadeUp 0.9s 0.2s ease both;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--gradient);
+      color: #fff;
+      padding: 16px 36px;
+      border-radius: 99px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 40px;
+      transition: var(--transition);
+      box-shadow: 0 0 40px rgba(26,131,252,0.4);
+      animation: fadeUp 0.9s 0.35s ease both;
+    }
+    .hero-cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 60px rgba(26,131,252,0.55); }
+
+    /* ─── STATS STRIP ─────────────────────────── */
+    .stats-strip {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .stat {
+      flex: 1; min-width: 160px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 32px 20px;
+      border-right: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .stat:last-child { border-right: none; }
+    .stat:hover { background: rgba(255,255,255,0.04); }
+    .stat-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 900;
+      background: var(--text);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ─── DYNAMIC BANNER ─────────────────────── */
+    .dynamic-banner {
+      margin: 80px auto;
+      max-width: 1200px;
+      padding: 0 24px;
+    }
+
+    .banner-track-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .banner-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .banner-slide {
+      min-width: 100%;
+      padding: 80px 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 40px;
+      position: relative; overflow: hidden;
+    }
+
+    .banner-slide::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gradient);
+      opacity: 0.12;
+    }
+
+    .banner-slide-text { position: relative; z-index:1; flex: 1; }
+    .banner-slide-text .badge {
+      display: inline-block;
+      background: rgba(247,201,72,0.15);
+      color: var(--gold);
+      border: 1px solid rgba(247,201,72,0.3);
+      padding: 4px 14px; border-radius: 99px;
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .banner-slide-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .banner-slide-text p { color: var(--text-muted); font-size: 1rem; line-height: 1.7; max-width: 420px; }
+
+    .banner-slide-icon {
+      position: relative; z-index:1; flex-shrink:0;
+      width: 180px; height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 5rem;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    .banner-dots {
+      display: flex; justify-content: center; gap: 8px;
+      margin-top: 24px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 99px;
+      background: var(--border); cursor: pointer;
+      transition: var(--transition);
+    }
+    .dot.active { width: 28px; background: var(--gradient); background: linear-gradient(110deg,var(--blue-start),var(--pink-end)); }
+
+    .banner-arrows {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      display: flex; justify-content: space-between;
+      width: 100%; padding: 0 16px;
+      pointer-events: none; z-index: 10;
+    }
+
+    .arrow-btn {
+      pointer-events: all;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(10,12,18,0.8);
+      border: 1px solid var(--border);
+      color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); font-size: 0.9rem;
+      backdrop-filter: blur(10px);
+    }
+    .arrow-btn:hover { background: var(--surface); border-color: rgba(255,255,255,0.3); }
+
+    @media (max-width:600px) {
+      .banner-slide { flex-direction: column; padding: 50px 24px; text-align: center; }
+      .banner-slide-icon { width:120px; height:120px; font-size:3.5rem; }
+      .banner-slide-text p { max-width: 100%; }
+    }
+
+    /* ─── SECTION HEADER ─────────────────────── */
+    .section-header {
+      text-align: center;
+      margin-bottom: 56px;
+      padding: 0 24px;
+    }
+    .section-header .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .section-header p { color: var(--text-muted); margin-top: 14px; font-size: 1rem; max-width: 520px; margin-left:auto; margin-right:auto; }
+
+    /* ─── CARDS GRID ─────────────────────────── */
+    .section-cards {
+      max-width: 1200px; margin: 80px auto;
+      padding: 0 24px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 30px;
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: var(--gradient);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); }
+    .card:hover::before { opacity:1; }
+
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      background: rgba(26,131,252,0.15);
+      border: 1px solid rgba(26,131,252,0.25);
+      transition: var(--transition);
+    }
+    .card:hover .card-icon { transform: scale(1.1) rotate(-5deg); }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; font-weight: 700;
+    }
+
+    .card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; flex:1; }
+
+    .card-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: #fff; font-weight: 600; font-size: 0.85rem;
+      text-decoration: none; transition: var(--transition);
+      margin-top: 4px;
+    }
+    .card-link:hover { gap: 10px; }
+
+    /* ─── SCROLL TICKER ──────────────────────── */
+    .ticker {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden; padding: 16px 0;
+      margin: 60px 0;
+    }
+    .ticker-track {
+      display: flex; gap: 0;
+      animation: ticker-scroll 20s linear infinite;
+      width: max-content;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .ticker-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 40px;
+      font-size: 0.85rem; font-weight: 500;
+      color: var(--text-muted); white-space: nowrap;
+      border-right: 1px solid var(--border);
+    }
+    .ticker-item i { color: var(--gold); }
+
+    /* ─── TEAM SCROLL ─────────────────────────── */
+    .team-section { padding: 80px 0; overflow: hidden; }
+    .team-scroll-container { overflow: hidden; }
+    .team-grid {
+      display: flex; gap: 24px;
+      animation: scroll-h 18s linear infinite;
+      width: max-content; padding: 10px 24px;
+    }
+    .team-grid:hover { animation-play-state: paused; }
+    @keyframes scroll-h { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+    .team-card {
+      min-width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 24px;
+      text-align: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .team-card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,0.25); }
+
+    .team-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 20px;
+      background: var(--gradient);
+      border: 2px solid var(--border);
+    }
+
+    .team-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .team-card .role {
+      font-size: 0.8rem; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+
+    /* ─── FOOTER ─────────────────────────────── */
+    footer {
+      background: rgba(0,0,0,0.4);
+      border-top: 1px solid var(--border);
+      padding: 60px 40px 40px;
+      
+    }
+    .footer-container {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+    }
+    .footer-brand .logo { font-size: 1.5rem; display: block; margin-bottom: 12px; }
+    .footer-brand p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+    .footer-col h4 {
+      font-weight: 600; font-size: 0.85rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 16px; color: var(--gold);
+    }
+    .footer-col p, .footer-col a {
+      display: block; color: var(--text-muted); font-size: 0.9rem; 
+      text-decoration: none; margin-bottom: 8px; transition: var(--transition);
+    }
+    .footer-col a:hover { color: #fff; }
+
+    .footer-bottom {
+      max-width: 1200px; margin: 40px auto 0;
+      padding-top: 24px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 0.8rem; color: var(--text-muted);
+   
+    }
+
+    /* ─── ANIMATIONS ─────────────────────────── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+    .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Portal Académico</div>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    <ul class="nav-menu" id="nav-menu">
+     
+      <li><a href="index.html" class="nav-link"><i class="fas fa-users" style="margin-right:6px;font-size:.8em"></i>Home</a></li>
+      <li><a href="Serviços.html" class="nav-link"><i class="fas fa-cog" style="margin-right:6px;font-size:.8em"></i>Serviços</a></li>
+    </ul>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-star"></i> Portal Académico Oficial</div>
+      <h1>Critérios da<br><span class="gradient-word">Nossa</span><br>Instituição</h1>
+      <p style="text-align: start; color: #ffffff;" >O aluno deve estar matriculado na nossa instituição, e terá o acesso ao portal do aluno com a sua senha e o seu email, posteriormente fará o gerenciamentos dos seus dados academicos.</p>
+      
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stat">
+      <div class="stat-icon">🎓</div>
+      <div class="stat-number">Acesso</div>
+      <div class="stat-label"> Somente Alunos Matriculados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">📄</div>
+      <div class="stat-number">Proíbido</div>
+      <div class="stat-label">Divulgar os documentos de outrem</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-number">Atendimento</div>
+      <div class="stat-label">Das 07:30 ás 18:00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-number">98%</div>
+      <div class="stat-label">Satisfação</div>
+    </div>
+  </div>
+
+  <!-- DYNAMIC BANNER -->
+  <div class="dynamic-banner" id="documentos">
+    <div class="section-header reveal">
+      <span class="eyebrow" style="text-align: start; color: red;">O aluno tem o dever de cumprir com os procedimentos da instituição qualquer acto do fora do normal contacte a directoria co urgência, esse portal dará acesso para gerenciamentos de documentos academicos, para evitar constragimento nas secretárias escolares</span>
+     
+    </div>
+
+    <div style="position:relative;">
+      <div class="banner-track-wrapper">
+        <div class="banner-track" id="bannerTrack">
+
+          <div class="banner-slide">
+            <div class="banner-slide-text">
+              <div class="badge">✦ Documento</div>
+              <h2>Certificado<br>de Conclusão</h2>
+              <p>Emita o seu certificado de conclusão de curso com validade legal. Documento autenticado digitalmente e pronto para uso imediato.</p>
+            </div>
+            <div class="banner-slide-icon">🎓</div>
+          </div>
+
+          <div class="banner-slide">
+            <div class="banner-slide-text">
+              <div class="badge">✦ Documento</div>
+              <h2>Declaração<br>de Notas</h2>
+              <p>Obtenha a sua declaração de notas atualizada, com toda a sua trajetória académica organizada por semestre e disciplina.</p>
+            </div>
+            <div class="banner-slide-icon">📊</div>
+          </div>
+
+          <div class="banner-slide">
+            <div class="banner-slide-text">
+              <div class="badge">✦ Documento</div>
+              <h2>Cartão<br>Escolar</h2>
+              <p>Segunda via do cartão de identificação escolar com foto e QR Code de validação. Entregue em formato físico e digital.</p>
+            </div>
+            <div class="banner-slide-icon">🪪</div>
+          </div>
+
+          <div class="banner-slide">
+            <div class="banner-slide-text">
+              <div class="badge">✦ Documento</div>
+              <h2>Comprovativo<br>de Mensalidade</h2>
+              <p>Comprovativo oficial de pagamento de mensalidades para fins fiscais, bancários ou de candidatura a bolsas.</p>
+            </div>
+            <div class="banner-slide-icon">🧾</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="banner-arrows">
+        <button class="arrow-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+        <button class="arrow-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="banner-dots" id="bannerDots">
+      <div class="dot active" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-track">
+      <div class="ticker-item"><i class="fas fa-graduation-cap"></i> Certificados</div>
+      <div class="ticker-item"><i class="fas fa-file-alt"></i> Declarações</div>
+      <div class="ticker-item"><i class="fas fa-id-card"></i> Cartões Escolares</div>
+      <div class="ticker-item"><i class="fas fa-receipt"></i> Comprovativos</div>
+      <div class="ticker-item"><i class="fas fa-book"></i> Histórico Académico</div>
+      <div class="ticker-item"><i class="fas fa-award"></i> Diplomas</div>
+      <div class="ticker-item"><i class="fas fa-scroll"></i> Atestados</div>
+      <div class="ticker-item"><i class="fas fa-envelope"></i> Correspondências</div>
+      <!-- duplicate -->
+      <div class="ticker-item"><i class="fas fa-graduation-cap"></i> Certificados</div>
+      <div class="ticker-item"><i class="fas fa-file-alt"></i> Declarações</div>
+      <div class="ticker-item"><i class="fas fa-id-card"></i> Cartões Escolares</div>
+      <div class="ticker-item"><i class="fas fa-receipt"></i> Comprovativos</div>
+      <div class="ticker-item"><i class="fas fa-book"></i> Histórico Académico</div>
+      <div class="ticker-item"><i class="fas fa-award"></i> Diplomas</div>
+      <div class="ticker-item"><i class="fas fa-scroll"></i> Atestados</div>
+      <div class="ticker-item"><i class="fas fa-envelope"></i> Correspondências</div>
+    </div>
+  </div>
+
+  <!-- SERVICES CARDS -->
+ 
+
+  <!-- TEAM SECTION -->
+  <section class="team-section">
+    <div class="section-header reveal">
+      <span class="eyebrow"> Nossos Critérios</span>
+      <h2>Formadores<br>de excelência</h2>
+      <p>Especialistas dedicados a transformar o conhecimento em resultados reais.</p>
+    </div>
+
+    <div class="team-scroll-container">
+      <div class="team-grid">
+        <div class="team-card">
+          
+          <h3>Proíbido</h3>
+          <div class="role">Solicitar documentos com dividas, o sistema bloqueado</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Entrar ao portal</h3>
+          <div class="role">Deve inserir o número de matricula e a senha</div>
+        </div>
+        <div class="team-card">
+         
+          <h3>Visualização</h3>
+          <div class="role">Evitar a divulgação de documentos intimos</div>
+        </div>
+        <div class="team-card">
+         
+          <h3>Punição</h3>
+          <div class="role">Para quem entrar no sistema de outrem</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Reclamções</h3>
+          <div class="role">Está no seu direito exigir Satisfação</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Erro</h3>
+          <div class="role">Contacte o mais rápido possivel a secretária</div>
+        </div>
+        <!-- duplicates -->
+        <div class="team-card">
+         
+          <h3>Proíbido</h3>
+          <div class="role">Solicitar documentos com dividas, o sistema bloqueado</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Entrar ao portal</h3>
+          <div class="role">Deve inserir o número de matricula e a senha</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Visualização</h3>
+          <div class="role">Evitar a divulgação de documentos intimos</div>
+        </div>
+        <div class="team-card">
+         
+          <h3>Punição</h3>
+          <div class="role">Para quem entrar no sistema de outrem</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Reclamções</h3>
+          <div class="role">Está no seu direito exigir Satisfação</div>
+        </div>
+        <div class="team-card">
+          
+          <h3>Erro</h3>
+          <div class="role">Contacte o mais rápido possivel a secretária</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-brand">
+        <span class="logo">Portal Académico</span>
+        <p>Transformando a gestão académica com tecnologia e excelência ao serviço dos estudantes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Links</h4>
+        <a href="nossos cursos.html">Nossos Cursos</a>
+        <a href="equipa.html">Equipa</a>
+        <a href="Serviços.html">Serviços</a>
+      </div>
+      <div class="footer-col">
+        <h4>Documentos</h4>
+        <a href="#">Certificado</a>
+        <a href="#">Declaração de Notas</a>
+        <a href="#">Cartão Escolar</a>
+        <a href="#">Comprovativo</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <p><i class="fas fa-envelope" style="margin-right:6px;color:var(--gold)"></i> contato@portal.ao</p>
+        <p><i class="fas fa-phone" style="margin-right:6px;color:var(--gold)"></i> +244 923 456 789</p>
+        <p><i class="fab fa-instagram" style="margin-right:6px;color:var(--gold)"></i> @portalacademico</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Portal Académico. Todos os direitos reservados.</span>
+      <span style="display:flex;gap:16px;">
+        <a href="#" style="color:var(--text-muted);text-decoration:none;transition:var(--transition)" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.65)'"><i class="fab fa-instagram"></i></a>
+        <a href="#" style="color:var(--text-muted);text-decoration:none;transition:var(--transition)" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.65)'"><i class="fab fa-facebook"></i></a>
+        <a href="#" style="color:var(--text-muted);text-decoration:none;transition:var(--transition)" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.65)'"><i class="fab fa-linkedin"></i></a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // ─── HAMBURGER ───────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const navMenu   = document.getElementById('nav-menu');
+    const overlay   = document.getElementById('overlay');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      navMenu.classList.toggle('active');
+      overlay.classList.toggle('active');
+    });
+    overlay.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMenu.classList.remove('active');
+      overlay.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navMenu.classList.remove('active');
+      overlay.classList.remove('active');
+    }));
+
+    // ─── BANNER CAROUSEL ─────────────────────────
+    const track = document.getElementById('bannerTrack');
+    const dots  = document.querySelectorAll('.dot');
+    let current = 0;
+    const total = 4;
+
+    function goTo(n) {
+      current = (n + total) % total;
+      track.style.transform = `translateX(-${current * 100}%)`;
+      dots.forEach((d,i) => d.classList.toggle('active', i === current));
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+    document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+    dots.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.index)));
+
+    // Auto-play
+    let autoplay = setInterval(() => goTo(current + 1), 4500);
+    track.parentElement.addEventListener('mouseenter', () => clearInterval(autoplay));
+    track.parentElement.addEventListener('mouseleave', () => {
+      autoplay = setInterval(() => goTo(current + 1), 4500);
+    });
+
+    // ─── REVEAL ON SCROLL ─────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    reveals.forEach(r => io.observe(r));
+  </script>
+</body>
+</html>
